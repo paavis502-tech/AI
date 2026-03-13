@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Character</title>
+</head>
+
+<body>
+
+
+<h2>Character AI</h2>
+
+<input id="character" placeholder="Describe character">
+
+<textarea id="message" placeholder="Talk to the character"></textarea>
+
+<button onclick="chat()">Send</button>
+
+<div id="chat"></div>
+
+<script>
+
+async function chat(){
+
+const character = document.getElementById("character").value
+const message = document.getElementById("message").value
+
+const prompt = `
+You are this character:
+${character}
+
+User says: ${message}
+Reply in character.
+`
+
+try{
+
+const response = await fetch(
+"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=AIzaSyBqZlmBQLBL0u0bwKZCpaZSLG7qeyYfJR4",
+{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({
+contents:[
+{
+parts:[
+{ text: prompt }
+]
+}
+]
+})
+}
+)
+
+const data = await response.json()
+
+console.log(data)
+
+document.getElementById("chat").innerText =
+data.candidates[0].content.parts[0].text
+
+}
+catch(error){
+console.log(error)
+document.getElementById("chat").innerText = "Error connecting to AI"
+}
+
+}
+
+</script>
+</body>
+</html>
